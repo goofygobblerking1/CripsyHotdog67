@@ -1,0 +1,39 @@
+
+local DAMAGE = 25
+local ATTACK_RANGE = 8
+local COOLDOWN = 1
+
+local Players = game:GetService("Players")
+
+local function attack(player)
+    local character = player.Character
+    if not character then return end
+
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local root = character:FindFirstChild("HumanoidRootPart")
+
+    if not humanoid or not root then return end
+
+    local now = os.clock()
+    local lastAttack = player:GetAttribute("LastAttack") or 0
+
+    if now - lastAttack < COOLDOWN then return end
+    player:SetAttribute("LastAttack", now)
+
+    for _, npc in pairs(workspace.NPCs:GetChildren()) do
+        local npcHumanoid = npc:FindFirstChildOfClass("Humanoid")
+        local npcRoot = npc:FindFirstChild("HumanoidRootPart")
+
+        if npcHumanoid and npcRoot and npcHumanoid.Health > 0 then
+            local distance = (root.Position - npcRoot.Position).Magnitude
+
+            if distance <= ATTACK_RANGE then
+                npcHumanoid:TakeDamage(DAMAGE)
+                print(player.Name .. " hit " .. npc.Name)
+                break
+            end
+        end
+    end
+end
+
+game.ReplicatedStorage.AttackEvent.OnServerEvent:Connect(attack)
