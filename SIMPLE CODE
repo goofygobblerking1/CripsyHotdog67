@@ -37,3 +37,5 @@ local function attack(player)
 end
 
 game.ReplicatedStorage.AttackEvent.OnServerEvent:Connect(attack)
+
+if npcHumanoid.Health <= 0 then print(player.Name .. " defeated " .. npc.Name .. " and earned 50 XP!") end
